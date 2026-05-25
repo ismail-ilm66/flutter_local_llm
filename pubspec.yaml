@@ -1,0 +1,77 @@
+name: flutter_local_llm
+description: "On-device LLM chat app — llama.cpp + Flutter, no cloud, no API keys."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management & navigation
+  flutter_riverpod: ^2.6.1
+  go_router: ^15.0.0
+
+  # Native FFI
+  ffi: ^2.2.0
+
+  # Database
+  sqflite: ^2.4.2
+  objectbox: ^5.2.0
+  objectbox_flutter_libs: ^5.2.0
+
+  # ML / LLM
+  onnxruntime_v2: ^1.23.2+2
+  sherpa_onnx: ^1.12.24
+  dart_bert_tokenizer: ^1.0.2
+
+  # Downloads
+  background_downloader: ^9.5.2
+  http: ^1.6.0
+
+  # Storage
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  shared_preferences: ^2.5.4
+
+  # Audio & Speech
+  flutter_tts: ^4.2.5
+  record: ^6.2.0
+
+  # Permissions
+  permission_handler: ^12.0.1
+
+  # Media & files
+  image_picker: ^1.2.1
+  file_picker: ^10.3.10
+  archive: ^4.0.7
+
+  # UI
+  flutter_animate: ^4.5.2
+  flutter_markdown: ^0.7.4
+  flutter_screenutil: ^5.9.3
+  google_fonts: ^8.0.1
+  fluttertoast: ^9.0.0
+
+  # Utilities
+  uuid: ^4.5.2
+  cupertino_icons: ^1.0.8
+  crypto: ^3.0.3
+  open_filex: ^4.6.0
+  syncfusion_flutter_pdf: ^29.1.38
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: 2.11.1
+  objectbox_generator: ^5.2.0
+  ffigen: ^15.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/embedder/
