@@ -1,8 +1,8 @@
 # flutter-local-llm
 
-> **Run a 3.8B multimodal LLM on iPhone & Android — Flutter + llama.cpp, no cloud, no API keys.**
+> **Run Microsoft's Phi-4-multimodal (5.6B) on iPhone & Android — Flutter + llama.cpp, no cloud, no API keys.**
 
-A production-grade Flutter app that runs **Phi-4 Multimodal** entirely on-device using a custom build of [llama.cpp](https://github.com/ggml-org/llama.cpp). The model handles text chat, image understanding (vision adapter), PDF analysis, voice input, and retrieval-augmented generation over your conversation history — all without sending a single byte to the cloud.
+A production-grade Flutter app that runs **Phi-4 Multimodal** entirely on-device using a custom build of [llama.cpp](https://github.com/ggml-org/llama.cpp). The app handles text chat, image understanding (vision adapter), PDF analysis and voice input, and builds a semantic index of your conversations — all without sending a single byte to the cloud.
 
 This repo is a **complete reference implementation** for anyone who wants to ship a local-LLM mobile app: how to compile llama.cpp for iOS and Android, how to wire it through Dart FFI, how to stream tokens across isolates, how to package the binaries, and the dozen subtle gotchas that bite you in the first week.
 
@@ -51,7 +51,7 @@ This repo is a **complete reference implementation** for anyone who wants to shi
 | **PDF analysis** | Text extraction via `syncfusion_flutter_pdf`, prepended as context |
 | **Voice input** | On-device Sherpa ONNX (streaming Paraformer) |
 | **Read aloud** | System TTS with language auto-detection |
-| **RAG** | all-MiniLM-L6-v2 embeddings + ObjectBox HNSW vector store |
+| **Semantic index** | all-MiniLM-L6-v2 embeddings + ObjectBox HNSW vector store (retrieval not yet connected to chat) |
 | **Local persistence** | SQLite for conversations & messages; ObjectBox for vectors |
 | **Background model download** | Pause / resume / retry via `background_downloader` |
 | **Token streaming UI** | Dart isolate → SendPort → broadcast stream → Markdown bubble |
@@ -117,7 +117,7 @@ On first launch you'll be taken to the chat screen with a "Set up your model" bu
 
 ### The Model
 
-- **Phi-4 Multimodal Instruct** — 3.8B parameters, `phi3` architecture in GGUF
+- **Phi-4 Multimodal Instruct** — 5.6B parameters in the full model (3.8B language model plus vision and speech components), `phi3` architecture in GGUF
 - Quantization: **Q4_K_M** (~2.3 GB)
 - Vision projector: **phi4-mm-omni.gguf** (~585 MB)
 - Context window: 131 072 tokens (model max); the app uses **2 048** to stay within phone memory limits
@@ -471,7 +471,7 @@ Models are downloaded at runtime using [`background_downloader`](https://pub.dev
 | File                     | Size    | Source |
 | ------------------------ | ------- | ------ |
 | `phi4-mm-Q4_K_M.gguf`    | ~2.3 GB | [HuggingFace](https://huggingface.co/ShayanCyan/phi4-multimodal-quantisized-gguf) |
-| `phi4-mm-vision-q8.gguf` | ~585 MB | Same repo |
+| `phi4-mm-vision-q8.gguf` | ~585 MB | Same repo (saved on the device as `phi4-mm-omni.gguf`) |
 | STT model archive        | ~100 MB | [Sherpa ONNX releases](https://github.com/k2-fsa/sherpa-onnx/releases) |
 
 **Storage paths:**
@@ -541,7 +541,9 @@ Conversations are auto-created on the first message. The AI response is persiste
 
 ## RAG — Retrieval-Augmented Generation
 
-The app augments LLM prompts with semantically relevant context from past conversations using a local vector database.
+The app embeds every message on the device and stores the vectors in a local vector database, so past conversations can be searched by meaning.
+
+> **Status:** indexing runs in the background. `RagService` implements retrieval and prompt building, but the chat does not call it yet, so replies use only the current conversation.
 
 ### Embedding Model
 
@@ -576,7 +578,7 @@ class MessageVector {
 
 `VectorSyncService` polls every 3 minutes for unvectorized messages, embeds them in batches of 5, and stores vectors in ObjectBox.
 
-### Retrieval Flow
+### Retrieval Flow (implemented, not yet connected to chat)
 
 ```
 User sends message
